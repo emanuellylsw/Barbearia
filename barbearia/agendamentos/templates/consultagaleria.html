@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lista de Clientes</title>
+    {% load bootstrap5 %}
+    {% bootstrap_css %}
+    {% bootstrap_javascript %}
+</head>
+<body>
+    <main>
+        <h1>Lista da Galeria</h1>
+
+        <table class="table table-dark">
+            <thead>
+                <tr>
+                    <th scope="col">Barbeiro</th>
+                    <th scope="col">Descrição</th>
+                    <th scope="col">Data</th>
+                    <th scope="col">foto</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for i in galerias %}
+                    <tr>
+                        <td scope="row">{{i.barbeiro}}</td>
+                        <td scope="row">{{i.descricao}}</td>
+                        <td scope="row">{{ i.data }}</td>
+                        <td scope="row">{{ i.foto }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        
+    </main>
+    
+</body>
+</html>
