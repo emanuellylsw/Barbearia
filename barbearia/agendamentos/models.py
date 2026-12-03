@@ -70,7 +70,7 @@ class Servico(models.Model):
                                                 validators=[MinValueValidator(1, 'A duração deve ser maior que zero.')])
           preco = models.DecimalField('Preço do serviço', max_digits=5, decimal_places=2,
                                       validators=[MinValueValidator(Decimal('0.01'), 'O preço deve ser maior que zero.')])
-          ativo = models.BooleanField('Seriço Disponível', default=True)
+          ativo = models.BooleanField('Serviço Disponível', default=True)
           
           def __str__(self):
                   return self.tipo
