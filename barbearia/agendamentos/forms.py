@@ -84,6 +84,7 @@ class AgendamentoForms (forms.ModelForm):
 
 
 class GaleriaForms (forms.ModelForm):
+          # O barbeiro não aparece: a view vincula ao barbeiro logado. A data é automática (auto_now_add).
           class Meta:
                     model = Galeria
-                    fields = '__all__'
+                    fields = ['foto', 'descricao']

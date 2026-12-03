@@ -3,7 +3,7 @@ from django.contrib import admin
 from django.conf import settings
 from django.conf.urls.static import static
 from django.urls import path, include
-from agendamentos.views import index, servicos, cadastro, painel, perfil_cliente, perfil_barbeiro, gerenciar_servicos, editar_servico, alternar_servico, meus_agendamentos, cancelar_agendamento, concluir_agendamento, excluir_agendamento, CadastraServico, CadastraAgendamento, ConsultaClientes, ConsultaAgendamentos, CadastraGaleria, ListaGaleria
+from agendamentos.views import index, servicos, cadastro, painel, perfil_cliente, perfil_barbeiro, gerenciar_servicos, editar_servico, alternar_servico, meus_agendamentos, cancelar_agendamento, concluir_agendamento, excluir_agendamento, CadastraServico, CadastraAgendamento, ConsultaClientes, ConsultaAgendamentos, CadastraGaleria, ListaGaleria, minhas_fotos, editar_foto, excluir_foto
 from django.contrib.auth import views as auth_views
 
 urlpatterns = [
@@ -29,6 +29,9 @@ urlpatterns = [
     path('ConsultaClientes/', ConsultaClientes, name='ConsultaClientes'),
     path('ConsultaAgendamentos/', ConsultaAgendamentos, name='ConsultaAgendamentos'),
     path('listagaleria/', ListaGaleria, name='ListaGaleria'),
+    path('galeria/minhas/', minhas_fotos, name='minhas_fotos'),
+    path('galeria/<int:pk>/editar/', editar_foto, name='editar_foto'),
+    path('galeria/<int:pk>/excluir/', excluir_foto, name='excluir_foto'),
     
 ]
 

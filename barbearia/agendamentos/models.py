@@ -155,7 +155,7 @@ class Agendamento(models.Model):
                     super().save(*args, **kwargs)
 
 class Galeria(models.Model):
-        barbeiro = models.ForeignKey(Barbeiro, on_delete=models.PROTECT, related_name='fotos_serviços')
+        barbeiro = models.ForeignKey(Barbeiro, on_delete=models.PROTECT, related_name='fotos_servicos')
         foto = StdImageField('Foto do Serviço', upload_to='fotos_servicos', variations={'thumb':(250,250)})
         descricao = models.CharField('Descrição do Serviço', max_length=200, blank=False, null=False)
         data = models.DateField('Data da publicação', blank=False, auto_now_add=True)

@@ -1,0 +1,23 @@
+# Ambiente virtual
+venv/
+.venv/
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Uploads da galeria (pasta media do Django)
+media/
+
+# Variáveis de ambiente e segredos
+.env
+*.env
+
+# Banco local, logs e arquivos do editor/sistema
+*.sqlite3
+*.log
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+.DS_Store

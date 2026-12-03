@@ -1,39 +1,67 @@
+{% load django_bootstrap5 %}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt-br">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Lista de Clientes</title>
-    {% load django_bootstrap5 %}
+    <title>Galeria - Barbearia</title>
     {% bootstrap_css %}
-    {% bootstrap_javascript %}
+    <style>
+        /* Miniaturas do mesmo tamanho, sem distorcer a foto (recorta o excesso) */
+        .miniatura { width: 100%; height: 220px; object-fit: cover; cursor: pointer; }
+    </style>
 </head>
 <body>
-    <main>
-        <h1>Lista da Galeria</h1>
+    <main class="container mt-5">
+        <h1 class="h3 mb-4">Galeria de serviços realizados</h1>
 
-        <table class="table table-dark">
-            <thead>
-                <tr>
-                    <th scope="col">Barbeiro</th>
-                    <th scope="col">Descrição</th>
-                    <th scope="col">Data</th>
-                    <th scope="col">foto</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for i in galerias %}
-                    <tr>
-                        <td scope="row">{{i.barbeiro}}</td>
-                        <td scope="row">{{i.descricao}}</td>
-                        <td scope="row">{{ i.data }}</td>
-                        <td scope="row">{{ i.foto }}</td>
-                    </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-        
+        {% bootstrap_messages %}
+
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-3">
+            {% for item in galerias %}
+                <div class="col">
+                    <div class="card h-100">
+                        {# Clicar na miniatura abre o modal da foto, sem sair da página (RF09) #}
+                        <img src="{{ item.foto.thumb.url }}" class="card-img-top miniatura"
+                             alt="{{ item.descricao }}"
+                             data-bs-toggle="modal" data-bs-target="#foto{{ item.pk }}">
+                        <div class="card-body">
+                            <p class="card-text mb-1">{{ item.descricao }}</p>
+                            <small class="text-muted">{{ item.barbeiro.nome }} · {{ item.data|date:"d/m/Y" }}</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal fade" id="foto{{ item.pk }}" tabindex="-1" aria-labelledby="titulo{{ item.pk }}" aria-hidden="true">
+                    <div class="modal-dialog modal-lg modal-dialog-centered">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h2 class="modal-title h5" id="titulo{{ item.pk }}">{{ item.descricao }}</h2>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                            </div>
+                            <div class="modal-body text-center">
+                                <img src="{{ item.foto.url }}" class="img-fluid rounded" alt="{{ item.descricao }}">
+                            </div>
+                            <div class="modal-footer justify-content-between">
+                                <span>Barbeiro: <strong>{{ item.barbeiro.nome }}</strong> · publicada em {{ item.data|date:"d/m/Y" }}</span>
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fechar</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% empty %}
+                <p class="text-muted">Nenhuma foto publicada ainda.</p>
+            {% endfor %}
+        </div>
+
+        <div class="mt-4">
+            {% if user.is_authenticated %}
+                <a href="{% url 'painel' %}" class="btn btn-link">Voltar</a>
+            {% else %}
+                <a href="{% url 'index' %}" class="btn btn-link">Voltar</a>
+            {% endif %}
+        </div>
     </main>
-    
+    {% bootstrap_javascript %}
 </body>
 </html>

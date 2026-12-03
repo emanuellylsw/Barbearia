@@ -88,8 +88,7 @@ a {
         linear-gradient(
             rgba(0, 0, 0, 0.78),
             rgba(0, 0, 0, 0.78)
-        ),
-        url("../img/barbearia.jpg");
+        );
 
     background-size: cover;
     background-position: center;

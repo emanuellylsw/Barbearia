@@ -160,20 +160,72 @@ def alternar_servico(request, pk):
         return redirect('gerenciar_servicos')
 
 
+"""     Galeria (RF08 e RF09)   """
 @perfil_requerido('BARBEIRO')
 def CadastraGaleria(request):
+        # Regra 2 do RF08: o barbeiro vem do usuário logado, nunca do formulário.
+        barbeiro = Barbeiro.objects.filter(usuario=request.user).first()
+        if barbeiro is None:
+                messages.warning(request, 'Complete o seu cadastro de barbeiro antes de publicar fotos.')
+                return redirect('perfil_barbeiro')
+
         if request.method == 'POST':
-                  form = GaleriaForms(request.POST, request.FILES)
-                  if form.is_valid():
-                           form.save()
-                           messages.success(request, 'Galeria Cadastrada com sucesso' )
-                           form = GaleriaForms()
-                  else:
-                            messages.error(request, 'Erro ao salvar os dados') 
+                form = GaleriaForms(request.POST, request.FILES)
+                if form.is_valid():
+                        foto = form.save(commit=False)
+                        foto.barbeiro = barbeiro  # vínculo automático com o barbeiro logado
+                        foto.save()
+                        messages.success(request, 'Foto publicada na galeria com sucesso.')
+                        return redirect('minhas_fotos')
+                messages.error(request, 'Erro ao salvar a foto. Verifique os dados.')
         else:
-                  form = GaleriaForms()
-        context = {'form':form}
-        return render (request, 'cadastragaleria.html', context ) 
+                form = GaleriaForms()
+        context = {'form': form, 'titulo': 'Cadastrar foto na galeria', 'botao': 'Publicar'}
+        return render(request, 'formulario.html', context)
+
+
+def _foto_do_barbeiro(request, pk):
+        """Busca a foto só entre as do barbeiro logado: a de outro barbeiro dá 404 (regra 3 do RF08)."""
+        return get_object_or_404(Galeria.objects.select_related('barbeiro'), pk=pk, barbeiro__usuario=request.user)
+
+
+@perfil_requerido('BARBEIRO')
+def minhas_fotos(request):
+        context = {'fotos': Galeria.objects.filter(barbeiro__usuario=request.user).order_by('-data', '-id')}
+        return render(request, 'minhas_fotos.html', context)
+
+
+@perfil_requerido('BARBEIRO')
+def editar_foto(request, pk):
+        foto = _foto_do_barbeiro(request, pk)
+        if request.method == 'POST':
+                form = GaleriaForms(request.POST, request.FILES, instance=foto)
+                if form.is_valid():
+                        form.save()
+                        messages.success(request, 'Foto alterada com sucesso.')
+                        return redirect('minhas_fotos')
+                messages.error(request, 'Erro ao salvar a foto. Verifique os dados.')
+        else:
+                form = GaleriaForms(instance=foto)
+        context = {'form': form, 'titulo': 'Editar foto', 'botao': 'Salvar'}
+        return render(request, 'formulario.html', context)
+
+
+@perfil_requerido('BARBEIRO')
+def excluir_foto(request, pk):
+        foto = _foto_do_barbeiro(request, pk)
+        if request.method == 'POST':
+                foto.foto.delete(save=False)  # apaga o arquivo e a miniatura da pasta media
+                foto.delete()
+                messages.success(request, 'Foto excluída com sucesso.')
+                return redirect('minhas_fotos')
+        return render(request, 'confirmar_foto.html', {'foto': foto})
+
+
+def ListaGaleria(request):
+        # Pública (visitante, cliente e barbeiro): a galeria mostra as fotos de todos os barbeiros.
+        context = {'galerias': Galeria.objects.select_related('barbeiro').order_by('-data', '-id')}
+        return render(request, 'consultagaleria.html', context)
 
           
 """     Consultas  """
@@ -304,12 +356,6 @@ def excluir_agendamento(request, pk):
                 messages.success(request, 'Agendamento excluído com sucesso.')
                 return redirect('ConsultaAgendamentos')
         return _confirmar(request, agendamento, 'Excluir', 'Sim, excluir')
-
-def ListaGaleria (request):
-        context = {
-                'galerias': Galeria.objects.all()
-        }
-        return render (request, 'consultagaleria.html', context)
 
 
 

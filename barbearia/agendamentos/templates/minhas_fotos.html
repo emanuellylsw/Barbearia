@@ -1,0 +1,49 @@
+{% load django_bootstrap5 %}
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minhas fotos - Barbearia</title>
+    {% bootstrap_css %}
+</head>
+<body>
+    <main class="container mt-5" style="max-width: 900px;">
+        <h1 class="h3 mb-4">Minhas fotos</h1>
+
+        {% bootstrap_messages %}
+
+        <a href="{% url 'CadastraGaleria' %}" class="btn btn-primary mb-3">Nova foto</a>
+
+        <table class="table table-striped align-middle">
+            <thead>
+                <tr>
+                    <th>Foto</th>
+                    <th>Descrição</th>
+                    <th>Publicada em</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for foto in fotos %}
+                    <tr>
+                        <td><img src="{{ foto.foto.thumb.url }}" alt="{{ foto.descricao }}" style="width: 80px; height: 80px; object-fit: cover;" class="rounded"></td>
+                        <td>{{ foto.descricao }}</td>
+                        <td>{{ foto.data|date:"d/m/Y" }}</td>
+                        <td>
+                            <a href="{% url 'editar_foto' foto.pk %}" class="btn btn-sm btn-outline-primary">Editar</a>
+                            <a href="{% url 'excluir_foto' foto.pk %}" class="btn btn-sm btn-outline-danger">Excluir</a>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="4">Você ainda não publicou nenhuma foto.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <a href="{% url 'ListaGaleria' %}" class="btn btn-outline-secondary">Ver galeria pública</a>
+        <a href="{% url 'painel' %}" class="btn btn-link">Voltar</a>
+    </main>
+    {% bootstrap_javascript %}
+</body>
+</html>
