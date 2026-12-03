@@ -1,26 +1,21 @@
-<!DOCTYPE html>
-<html lang="pt-br">
-<head>
-          <meta charset="UTF-8">
-          <meta name="viewport" content="width=device-width, initial-scale=1.0">
-          <title>Cadastro de Serviço</title>
-          {% load django_bootstrap5 %}
-          {% bootstrap_css %}
-          {% bootstrap_javascript %}
+{% extends 'base.html' %}
+{% load django_bootstrap5 %}
 
-</head>
-<body>
-          <main class="container">
-                    <h1>Cadastro de Serviço</h1>
-                    {% bootstrap_messages%}
+{% block titulo %}Cadastro de serviço{% endblock %}
+{% block largura %}estreito{% endblock %}
 
-                    <form action="{%url 'CadastraServico'%}"  method='POST'  class='form' enctype='multipart/form-data'>
-                              {% csrf_token %}
-                              {% bootstrap_form form %}
-                                        <button type="submit" class="btn btn-primary">Cadastrar</button>
-                    </form>
+{% block conteudo %}
+    <p class="destaque">GERENCIAR SERVIÇOS</p>
+    <h1 class="titulo-pagina">Cadastro de serviço</h1>
 
-          </main>
-          
-</body>
-</html>
+    {% bootstrap_messages %}
+
+    <div class="painel-caixa">
+        <form action="{% url 'CadastraServico' %}" method="post">
+            {% csrf_token %}
+            {% bootstrap_form form %}
+            <button type="submit" class="btn btn-primary">Cadastrar</button>
+            <a href="{% url 'gerenciar_servicos' %}" class="btn btn-link">Voltar</a>
+        </form>
+    </div>
+{% endblock %}

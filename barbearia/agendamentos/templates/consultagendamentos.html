@@ -1,61 +1,55 @@
+{% extends 'base.html' %}
 {% load django_bootstrap5 %}
-<!DOCTYPE html>
-<html lang="pt-br">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Minha agenda - Barbearia</title>
-    {% bootstrap_css %}
-</head>
-<body>
-    <main class="container mt-5">
-        <h1 class="h3 mb-4">Minha agenda</h1>
 
-        {% bootstrap_messages %}
+{% block titulo %}Minha agenda{% endblock %}
+{% block largura %}largo{% endblock %}
 
-        <table class="table table-striped align-middle">
-            <thead>
+{% block conteudo %}
+    <p class="destaque">ÁREA DO BARBEIRO</p>
+    <h1 class="titulo-pagina">Minha agenda</h1>
+
+    {% bootstrap_messages %}
+
+    <table class="table table-striped align-middle">
+        <thead>
+            <tr>
+                <th>Data</th>
+                <th>Horário</th>
+                <th>Cliente</th>
+                <th>Serviço</th>
+                <th>Observação</th>
+                <th>Valor</th>
+                <th>Situação</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for a in agendamentos %}
                 <tr>
-                    <th>Data</th>
-                    <th>Horário</th>
-                    <th>Cliente</th>
-                    <th>Serviço</th>
-                    <th>Observação</th>
-                    <th>Valor</th>
-                    <th>Situação</th>
-                    <th>Ações</th>
+                    <td>{{ a.data_agendamento|date:"d/m/Y" }}</td>
+                    <td>{{ a.horario|time:"H:i" }}</td>
+                    <td>{{ a.cliente.nome }}</td>
+                    <td>{{ a.servico.get_tipo_display }}</td>
+                    <td>{{ a.observacao }}</td>
+                    <td>R$ {{ a.valor_total }}</td>
+                    <td>{{ a.get_status_display }}</td>
+                    <td>
+                        {% if a.pode_cancelar %}
+                            <a href="{% url 'cancelar_agendamento' a.pk %}" class="btn btn-sm btn-outline-danger">Cancelar</a>
+                        {% endif %}
+                        {% if a.pode_concluir %}
+                            <a href="{% url 'concluir_agendamento' a.pk %}" class="btn btn-sm btn-outline-success">Concluir</a>
+                        {% endif %}
+                        {% if a.status == 'CANCELADO' %}
+                            <a href="{% url 'excluir_agendamento' a.pk %}" class="btn btn-sm btn-outline-secondary">Excluir</a>
+                        {% endif %}
+                    </td>
                 </tr>
-            </thead>
-            <tbody>
-                {% for a in agendamentos %}
-                    <tr>
-                        <td>{{ a.data_agendamento|date:"d/m/Y" }}</td>
-                        <td>{{ a.horario|time:"H:i" }}</td>
-                        <td>{{ a.cliente.nome }}</td>
-                        <td>{{ a.servico.get_tipo_display }}</td>
-                        <td>{{ a.observacao }}</td>
-                        <td>R$ {{ a.valor_total }}</td>
-                        <td>{{ a.get_status_display }}</td>
-                        <td>
-                            {% if a.pode_cancelar %}
-                                <a href="{% url 'cancelar_agendamento' a.pk %}" class="btn btn-sm btn-outline-danger">Cancelar</a>
-                            {% endif %}
-                            {% if a.pode_concluir %}
-                                <a href="{% url 'concluir_agendamento' a.pk %}" class="btn btn-sm btn-outline-success">Concluir</a>
-                            {% endif %}
-                            {% if a.status == 'CANCELADO' %}
-                                <a href="{% url 'excluir_agendamento' a.pk %}" class="btn btn-sm btn-outline-secondary">Excluir</a>
-                            {% endif %}
-                        </td>
-                    </tr>
-                {% empty %}
-                    <tr><td colspan="8">Nenhum agendamento vinculado a você.</td></tr>
-                {% endfor %}
-            </tbody>
-        </table>
+            {% empty %}
+                <tr><td colspan="8">Nenhum agendamento vinculado a você.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
 
-        <a href="{% url 'painel' %}" class="btn btn-link">Voltar</a>
-    </main>
-    {% bootstrap_javascript %}
-</body>
-</html>
+    <a href="{% url 'painel' %}" class="btn btn-link">Voltar</a>
+{% endblock %}

@@ -1,61 +1,48 @@
+{% extends 'base.html' %}
 {% load django_bootstrap5 %}
-<!DOCTYPE html>
-<html lang="pt-br">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Minha área - Barbearia</title>
-    {% bootstrap_css %}
-</head>
-<body>
-    <main class="container mt-5" style="max-width: 700px;">
-        <h1 class="h3">Olá, {{ user.get_username }}!</h1>
-        <p class="text-muted">Perfil: {{ user.get_tipo_usuario_display|default:"Administrador" }}</p>
 
-        {% bootstrap_messages %}
+{% block titulo %}Minha área{% endblock %}
+{% block largura %}medio{% endblock %}
 
-        {% if user.tipo_usuario == 'CLIENTE' %}
-            {% if not perfil %}
-                <div class="alert alert-warning">
-                    Seu cadastro de cliente ainda não foi concluído.
-                    <a href="{% url 'perfil_cliente' %}" class="alert-link">Completar agora</a>
-                </div>
-            {% endif %}
-            <div class="list-group mb-4">
-                <a class="list-group-item list-group-item-action" href="{% url 'perfil_cliente' %}">Meu cadastro</a>
-                <a class="list-group-item list-group-item-action" href="{% url 'CadastraAgendamento' %}">Agendar horário</a>
-                <a class="list-group-item list-group-item-action" href="{% url 'meus_agendamentos' %}">Meus agendamentos</a>
-                <a class="list-group-item list-group-item-action" href="{% url 'servicos' %}">Serviços</a>
-                <a class="list-group-item list-group-item-action" href="{% url 'ListaGaleria' %}">Galeria</a>
-            </div>
-        {% elif user.tipo_usuario == 'BARBEIRO' %}
-            {% if not perfil %}
-                <div class="alert alert-warning">
-                    Seu cadastro de barbeiro ainda não foi concluído.
-                    <a href="{% url 'perfil_barbeiro' %}" class="alert-link">Completar agora</a>
-                </div>
-            {% endif %}
-            <div class="list-group mb-4">
-                <a class="list-group-item list-group-item-action" href="{% url 'perfil_barbeiro' %}">Meu cadastro</a>
-                <a class="list-group-item list-group-item-action" href="{% url 'gerenciar_servicos' %}">Gerenciar serviços</a>
-                <a class="list-group-item list-group-item-action" href="{% url 'CadastraGaleria' %}">Cadastrar foto na galeria</a>
-                <a class="list-group-item list-group-item-action" href="{% url 'minhas_fotos' %}">Minhas fotos</a>
-                <a class="list-group-item list-group-item-action" href="{% url 'ConsultaAgendamentos' %}">Minha agenda</a>
-                <a class="list-group-item list-group-item-action" href="{% url 'ConsultaClientes' %}">Clientes</a>
-                <a class="list-group-item list-group-item-action" href="{% url 'ListaGaleria' %}">Galeria</a>
-            </div>
-        {% else %}
-            <div class="list-group mb-4">
-                <a class="list-group-item list-group-item-action" href="/admin/">Administração do Django</a>
+{% block conteudo %}
+    <p class="destaque">MINHA ÁREA · {{ user.get_tipo_usuario_display|default:"Administrador"|upper }}</p>
+    <h1 class="titulo-pagina">Olá, {{ user.get_username }}!</h1>
+
+    {% bootstrap_messages %}
+
+    {% if user.tipo_usuario == 'CLIENTE' %}
+        {% if not perfil %}
+            <div class="alert alert-warning">
+                Seu cadastro de cliente ainda não foi concluído.
+                <a href="{% url 'perfil_cliente' %}" class="alert-link">Completar agora</a>
             </div>
         {% endif %}
-
-        <a href="{% url 'index' %}" class="btn btn-outline-secondary">Página inicial</a>
-        <form method="post" action="{% url 'logout' %}" class="d-inline">
-            {% csrf_token %}
-            <button type="submit" class="btn btn-danger">Sair</button>
-        </form>
-    </main>
-    {% bootstrap_javascript %}
-</body>
-</html>
+        <div class="atalhos">
+            <a class="atalho" href="{% url 'CadastraAgendamento' %}"><span>📅</span>Agendar horário</a>
+            <a class="atalho" href="{% url 'meus_agendamentos' %}"><span>🗂</span>Meus agendamentos</a>
+            <a class="atalho" href="{% url 'perfil_cliente' %}"><span>👤</span>Meu cadastro</a>
+            <a class="atalho" href="{% url 'servicos' %}"><span>✂</span>Serviços</a>
+            <a class="atalho" href="{% url 'ListaGaleria' %}"><span>📷</span>Galeria</a>
+        </div>
+    {% elif user.tipo_usuario == 'BARBEIRO' %}
+        {% if not perfil %}
+            <div class="alert alert-warning">
+                Seu cadastro de barbeiro ainda não foi concluído.
+                <a href="{% url 'perfil_barbeiro' %}" class="alert-link">Completar agora</a>
+            </div>
+        {% endif %}
+        <div class="atalhos">
+            <a class="atalho" href="{% url 'ConsultaAgendamentos' %}"><span>📅</span>Minha agenda</a>
+            <a class="atalho" href="{% url 'ConsultaClientes' %}"><span>👥</span>Clientes</a>
+            <a class="atalho" href="{% url 'gerenciar_servicos' %}"><span>✂</span>Gerenciar serviços</a>
+            <a class="atalho" href="{% url 'CadastraGaleria' %}"><span>📷</span>Cadastrar foto na galeria</a>
+            <a class="atalho" href="{% url 'minhas_fotos' %}"><span>🖼</span>Minhas fotos</a>
+            <a class="atalho" href="{% url 'perfil_barbeiro' %}"><span>👤</span>Meu cadastro</a>
+            <a class="atalho" href="{% url 'ListaGaleria' %}"><span>💈</span>Galeria</a>
+        </div>
+    {% else %}
+        <div class="atalhos">
+            <a class="atalho" href="/admin/"><span>⚙</span>Administração do Django</a>
+        </div>
+    {% endif %}
+{% endblock %}

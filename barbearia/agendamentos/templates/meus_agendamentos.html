@@ -1,89 +1,83 @@
+{% extends 'base.html' %}
 {% load django_bootstrap5 %}
-<!DOCTYPE html>
-<html lang="pt-br">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Meus agendamentos - Barbearia</title>
-    {% bootstrap_css %}
-</head>
-<body>
-    <main class="container mt-5">
-        <h1 class="h3 mb-4">Meus agendamentos</h1>
 
-        {% bootstrap_messages %}
+{% block titulo %}Meus agendamentos{% endblock %}
+{% block largura %}largo{% endblock %}
 
-        <h2 class="h5">Próximos</h2>
-            <table class="table table-striped align-middle">
-                <thead>
+{% block conteudo %}
+    <p class="destaque">ÁREA DO CLIENTE</p>
+    <h1 class="titulo-pagina">Meus agendamentos</h1>
+
+    {% bootstrap_messages %}
+
+    <h2 class="h5">Próximos</h2>
+        <table class="table table-striped align-middle">
+            <thead>
+                <tr>
+                    <th>Data</th>
+                    <th>Horário</th>
+                    <th>Barbeiro</th>
+                    <th>Serviço</th>
+                    <th>Valor</th>
+                    <th>Situação</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for a in futuros %}
                     <tr>
-                        <th>Data</th>
-                        <th>Horário</th>
-                        <th>Barbeiro</th>
-                        <th>Serviço</th>
-                        <th>Valor</th>
-                        <th>Situação</th>
-                        <th></th>
+                        <td>{{ a.data_agendamento|date:"d/m/Y" }}</td>
+                        <td>{{ a.horario|time:"H:i" }}</td>
+                        <td>{{ a.barbeiro.nome }}</td>
+                        <td>{{ a.servico.get_tipo_display }}</td>
+                        <td>R$ {{ a.valor_total }}</td>
+                        <td>{{ a.get_status_display }}</td>
+                        <td>
+                            {% if a.pode_cancelar %}
+                                <a href="{% url 'cancelar_agendamento' a.pk %}" class="btn btn-sm btn-outline-danger">Cancelar</a>
+                            {% endif %}
+                        </td>
                     </tr>
-                </thead>
-                <tbody>
-                    {% for a in futuros %}
-                        <tr>
-                            <td>{{ a.data_agendamento|date:"d/m/Y" }}</td>
-                            <td>{{ a.horario|time:"H:i" }}</td>
-                            <td>{{ a.barbeiro.nome }}</td>
-                            <td>{{ a.servico.get_tipo_display }}</td>
-                            <td>R$ {{ a.valor_total }}</td>
-                            <td>{{ a.get_status_display }}</td>
-                            <td>
-                                {% if a.pode_cancelar %}
-                                    <a href="{% url 'cancelar_agendamento' a.pk %}" class="btn btn-sm btn-outline-danger">Cancelar</a>
-                                {% endif %}
-                            </td>
-                        </tr>
-                    {% empty %}
-                        <tr><td colspan="7">Nenhum agendamento futuro.</td></tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+                {% empty %}
+                    <tr><td colspan="7">Nenhum agendamento futuro.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
 
-        <h2 class="h5 mt-4">Anteriores</h2>
-            <table class="table table-striped align-middle">
-                <thead>
+    <h2 class="h5 mt-4">Anteriores</h2>
+        <table class="table table-striped align-middle">
+            <thead>
+                <tr>
+                    <th>Data</th>
+                    <th>Horário</th>
+                    <th>Barbeiro</th>
+                    <th>Serviço</th>
+                    <th>Valor</th>
+                    <th>Situação</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for a in anteriores %}
                     <tr>
-                        <th>Data</th>
-                        <th>Horário</th>
-                        <th>Barbeiro</th>
-                        <th>Serviço</th>
-                        <th>Valor</th>
-                        <th>Situação</th>
-                        <th></th>
+                        <td>{{ a.data_agendamento|date:"d/m/Y" }}</td>
+                        <td>{{ a.horario|time:"H:i" }}</td>
+                        <td>{{ a.barbeiro.nome }}</td>
+                        <td>{{ a.servico.get_tipo_display }}</td>
+                        <td>R$ {{ a.valor_total }}</td>
+                        <td>{{ a.get_status_display }}</td>
+                        <td>
+                            {% if a.pode_cancelar %}
+                                <a href="{% url 'cancelar_agendamento' a.pk %}" class="btn btn-sm btn-outline-danger">Cancelar</a>
+                            {% endif %}
+                        </td>
                     </tr>
-                </thead>
-                <tbody>
-                    {% for a in anteriores %}
-                        <tr>
-                            <td>{{ a.data_agendamento|date:"d/m/Y" }}</td>
-                            <td>{{ a.horario|time:"H:i" }}</td>
-                            <td>{{ a.barbeiro.nome }}</td>
-                            <td>{{ a.servico.get_tipo_display }}</td>
-                            <td>R$ {{ a.valor_total }}</td>
-                            <td>{{ a.get_status_display }}</td>
-                            <td>
-                                {% if a.pode_cancelar %}
-                                    <a href="{% url 'cancelar_agendamento' a.pk %}" class="btn btn-sm btn-outline-danger">Cancelar</a>
-                                {% endif %}
-                            </td>
-                        </tr>
-                    {% empty %}
-                        <tr><td colspan="7">Nenhum agendamento anterior.</td></tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+                {% empty %}
+                    <tr><td colspan="7">Nenhum agendamento anterior.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
 
-        <a href="{% url 'CadastraAgendamento' %}" class="btn btn-primary">Novo agendamento</a>
-        <a href="{% url 'painel' %}" class="btn btn-link">Voltar</a>
-    </main>
-    {% bootstrap_javascript %}
-</body>
-</html>
+    <a href="{% url 'CadastraAgendamento' %}" class="btn btn-primary">Novo agendamento</a>
+    <a href="{% url 'painel' %}" class="btn btn-link">Voltar</a>
+{% endblock %}

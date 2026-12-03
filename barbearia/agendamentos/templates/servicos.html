@@ -1,48 +1,41 @@
+{% extends 'base.html' %}
 {% load django_bootstrap5 %}
-<!DOCTYPE html>
-<html lang="pt-br">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Serviços da barbearia</title>
-    {% bootstrap_css %}
-</head>
-<body>
-    <main class="container mt-5" style="max-width: 800px;">
-        <h1 class="h3 mb-4">Serviços da barbearia</h1>
 
-        {% bootstrap_messages %}
+{% block titulo %}Serviços{% endblock %}
+{% block largura %}medio{% endblock %}
 
-        {% if servicos %}
-            <table class="table table-striped align-middle">
-                <thead>
+{% block conteudo %}
+    <p class="destaque">O QUE FAZEMOS</p>
+    <h1 class="titulo-pagina">Serviços da barbearia</h1>
+
+    {% bootstrap_messages %}
+
+    {% if servicos %}
+        <table class="table table-striped align-middle">
+            <thead>
+                <tr>
+                    <th>Serviço</th>
+                    <th>Duração</th>
+                    <th>Preço</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for servico in servicos %}
                     <tr>
-                        <th>Serviço</th>
-                        <th>Duração</th>
-                        <th>Preço</th>
+                        <td>{{ servico.get_tipo_display }}</td>
+                        <td>{{ servico.duracao }} min</td>
+                        <td>R$ {{ servico.preco }}</td>
                     </tr>
-                </thead>
-                <tbody>
-                    {% for servico in servicos %}
-                        <tr>
-                            <td>{{ servico.get_tipo_display }}</td>
-                            <td>{{ servico.duracao }} min</td>
-                            <td>R$ {{ servico.preco }}</td>
-                        </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        {% else %}
-            <div class="alert alert-info">Nenhum serviço disponível no momento.</div>
-        {% endif %}
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <div class="alert alert-info">Nenhum serviço disponível no momento.</div>
+    {% endif %}
 
-        {% if user.is_authenticated and user.tipo_usuario == 'CLIENTE' %}
-            <a href="{% url 'CadastraAgendamento' %}" class="btn btn-primary">Agendar</a>
-        {% elif not user.is_authenticated %}
-            <p><a href="{% url 'login' %}">Entre</a> ou <a href="{% url 'cadastro' %}">crie uma conta</a> para agendar.</p>
-        {% endif %}
-        <a href="{% url 'index' %}" class="btn btn-link">Página inicial</a>
-    </main>
-    {% bootstrap_javascript %}
-</body>
-</html>
+    {% if user.is_authenticated and user.tipo_usuario == 'CLIENTE' %}
+        <a href="{% url 'CadastraAgendamento' %}" class="btn btn-primary">Agendar</a>
+    {% elif not user.is_authenticated %}
+        <p><a href="{% url 'login' %}">Entre</a> ou <a href="{% url 'cadastro' %}">crie uma conta</a> para agendar.</p>
+    {% endif %}
+{% endblock %}

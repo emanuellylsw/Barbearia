@@ -1,41 +1,31 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Lista de Clientes</title>
-    {% load django_bootstrap5 %}
-    {% bootstrap_css %}
-    {% bootstrap_javascript %}
-</head>
-<body>
-    <main>
-        <h1>Lista de Clientes</h1>
+{% extends 'base.html' %}
 
-        <table class="table table-dark">
-            <thead>
+{% block titulo %}Clientes{% endblock %}
+{% block largura %}medio{% endblock %}
+
+{% block conteudo %}
+    <p class="destaque">ÁREA DO BARBEIRO</p>
+    <h1 class="titulo-pagina">Meus clientes</h1>
+    <p class="text-body-secondary">Clientes que têm ou tiveram agendamento com você.</p>
+
+    <table class="table table-striped align-middle">
+        <thead>
+            <tr>
+                <th>Nome</th>
+                <th>E-mail</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for cliente in clientes %}
                 <tr>
-                    <th scope="col">Usuário</th>
-                    <th scope="col">CPF</th>
-                    <th scope="col">Nome</th>
-                    <th scope="col">E-mail</th>
-                    <th scope="col">Telefone</th>
+                    <td>{{ cliente.nome }}</td>
+                    <td>{{ cliente.email }}</td>
                 </tr>
-            </thead>
-            <tbody>
-                {% for cliente in clientes %}
-                    <tr>
-                        <td scope="row">{{cliente.usuario}}</td>
-                        <td scope="row">{{cliente.cpf}}</td>
-                        <td scope="row">{{ cliente.nome }}</td>
-                        <td scope="row">{{ cliente.email }}</td>
-                        <td scope="row">{{cliente.telefone}}</td>
-                    </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-        
-    </main>
-    
-</body>
-</html>
+            {% empty %}
+                <tr><td colspan="2">Nenhum cliente agendou com você ainda.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <a href="{% url 'painel' %}" class="btn btn-link">Voltar</a>
+{% endblock %}

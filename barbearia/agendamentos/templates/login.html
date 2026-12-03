@@ -1,35 +1,24 @@
-
+{% extends 'base.html' %}
 {% load django_bootstrap5 %}
 
-<!DOCTYPE html>
-<html lang="pt-br">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login - Barbearia</title>
+{% block titulo %}Entrar{% endblock %}
+{% block largura %}estreito{% endblock %}
 
-    {% bootstrap_css %}
-</head>
-<body>
+{% block conteudo %}
+    <p class="destaque">ÁREA DO CLIENTE E DO BARBEIRO</p>
+    <h1 class="titulo-pagina">Entrar</h1>
 
-    <div class="container mt-5">
-        <h2 class="text-center">Login</h2>
+    {% bootstrap_messages %}
 
-        <form method="POST">
+    <div class="painel-caixa">
+        <form method="post">
             {% csrf_token %}
-
             {% bootstrap_form form %}
-
-            <button type="submit" class="btn btn-success w-100">
-                Entrar
-            </button>
+            <button type="submit" class="btn btn-primary w-100">Entrar</button>
         </form>
-
-        <p class="text-center mt-3">
-            Ainda não tem conta? <a href="{% url 'cadastro' %}">Criar conta</a>
-        </p>
     </div>
 
-    {% bootstrap_javascript %}
-</body>
-</html>
+    <p class="text-center mt-3">
+        Ainda não tem conta? <a href="{% url 'cadastro' %}">Criar conta</a>
+    </p>
+{% endblock %}

@@ -1,26 +1,21 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-          <meta charset="UTF-8">
-          <meta name="viewport" content="width=device-width, initial-scale=1.0">
-          <title>Cadastro de Agendamento</title>
-          {% load django_bootstrap5 %}
-          {% bootstrap_css %}
-          {% bootstrap_javascript %}
+{% extends 'base.html' %}
+{% load django_bootstrap5 %}
 
-</head>
-<body>
-          <main class="container">
-                    <h1>Cadastro de Agendamento</h1>
-                    {% bootstrap_messages%}
+{% block titulo %}Agendar horário{% endblock %}
+{% block largura %}estreito{% endblock %}
 
-                    <form action="{%url 'CadastraAgendamento'%}"  method='POST'  class='form' enctype='multipart/form-data'>
-                              {% csrf_token %}
-                              {% bootstrap_form form %}
-                                        <button type="submit" class="btn btn-primary">Cadastrar</button>
-                    </form>
+{% block conteudo %}
+    <p class="destaque">AGENDAMENTO</p>
+    <h1 class="titulo-pagina">Agende seu horário</h1>
 
-          </main>
-          
-</body>
-</html>
+    {% bootstrap_messages %}
+
+    <div class="painel-caixa">
+        <form action="{% url 'CadastraAgendamento' %}" method="post">
+            {% csrf_token %}
+            {% bootstrap_form form %}
+            <button type="submit" class="btn btn-primary">Agendar</button>
+            <a href="{% url 'painel' %}" class="btn btn-link">Voltar</a>
+        </form>
+    </div>
+{% endblock %}

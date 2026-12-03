@@ -1,18 +1,16 @@
+{% extends 'base.html' %}
 {% load django_bootstrap5 %}
-<!DOCTYPE html>
-<html lang="pt-br">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ titulo }} - Barbearia</title>
-    {% bootstrap_css %}
-</head>
-<body>
-    <main class="container mt-5" style="max-width: 600px;">
-        <h1 class="h3 mb-4">{{ titulo }}</h1>
 
-        {% bootstrap_messages %}
+{% block titulo %}{{ titulo }}{% endblock %}
+{% block largura %}estreito{% endblock %}
 
+{% block conteudo %}
+    <p class="destaque">BARBEARIA DO OESTE</p>
+    <h1 class="titulo-pagina">{{ titulo }}</h1>
+
+    {% bootstrap_messages %}
+
+    <div class="painel-caixa">
         <form method="post" enctype="multipart/form-data">
             {% csrf_token %}
             {% bootstrap_form form %}
@@ -23,7 +21,5 @@
                 <a href="{% url 'index' %}" class="btn btn-link">Voltar</a>
             {% endif %}
         </form>
-    </main>
-    {% bootstrap_javascript %}
-</body>
-</html>
+    </div>
+{% endblock %}

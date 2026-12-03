@@ -1,39 +1,8 @@
-{% load static %}
-<!DOCTYPE html>
-<html lang="pt-br">
+{% extends 'base.html' %}
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+{% block titulo %}Início{% endblock %}
 
-    <title>Barbearia do Oeste</title>
-
-    <link rel="stylesheet" href="{% static 'css/style.css' %}">
-</head>
-
-<body>
-
-    <header class="cabecalho">
-
-        <div class="logo">
-            <h1>Barbearia do Oeste</h1>
-            <p>Estilo, tradição e atitude.</p>
-        </div>
-
-        <nav class="menu">
-            <a href="{% url 'index' %}">Início</a>
-            <a href="{% url 'servicos' %}">Serviços</a>
-            <a href="{% url 'ListaGaleria' %}">Galeria</a>
-            {% if user.is_authenticated %}
-            <a href="{% url 'painel' %}">Minha área</a>
-            {% else %}
-            <a href="{% url 'login' %}">Entrar</a>
-            <a href="{% url 'cadastro' %}">Criar conta</a>
-            {% endif %}
-        </nav>
-
-    </header>
-
+{% block corpo %}
     <main>
 
         <!-- Seção principal -->
@@ -54,11 +23,11 @@
                 </p>
 
                 <div class="botoes">
-                    <a href="servicos.html" class="botao principal">
+                    <a href="{% url 'servicos' %}" class="botao principal">
                         Conheça nossos serviços
                     </a>
 
-                    <a href="contato.html" class="botao secundario">
+                    <a href="{% url 'CadastraAgendamento' %}" class="botao secundario">
                         Agende seu horário
                     </a>
                 </div>
@@ -88,7 +57,7 @@
                         de acordo com o seu estilo.
                     </p>
 
-                    <a href="servicos.html">Saiba mais →</a>
+                    <a href="{% url 'servicos' %}">Saiba mais →</a>
                 </article>
 
 
@@ -102,7 +71,7 @@
                         deixar sua barba impecável.
                     </p>
 
-                    <a href="servicos.html">Saiba mais →</a>
+                    <a href="{% url 'servicos' %}">Saiba mais →</a>
                 </article>
 
 
@@ -116,7 +85,7 @@
                         e sair daqui com outro estilo.
                     </p>
 
-                    <a href="servicos.html">Saiba mais →</a>
+                    <a href="{% url 'servicos' %}">Saiba mais →</a>
                 </article>
 
             </div>
@@ -148,8 +117,8 @@
                     deixar você sempre pronto para a próxima.
                 </p>
 
-                <a href="sobre.html" class="botao principal">
-                    Conheça nossa história
+                <a href="{% url 'ListaGaleria' %}" class="botao principal">
+                    Veja nossos trabalhos
                 </a>
 
             </div>
@@ -157,27 +126,4 @@
         </section>
 
     </main>
-
-
-    <footer class="rodape">
-
-        <div>
-            <h2>Barbearia do Oeste</h2>
-            <p>Estilo, tradição e atitude.</p>
-        </div>
-
-        <div>
-            <p>📍 Xanxerê - SC</p>
-            <p>📞 (49) 99999-9999</p>
-        </div>
-
-        <div>
-            <p>© 2026 Barbearia do Oeste</p>
-            <p>Todos os direitos reservados.</p>
-        </div>
-
-    </footer>
-
-</body>
-
-</html>
+{% endblock %}

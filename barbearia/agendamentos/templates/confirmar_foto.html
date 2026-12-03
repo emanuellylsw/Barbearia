@@ -1,33 +1,26 @@
-{% load django_bootstrap5 %}
-<!DOCTYPE html>
-<html lang="pt-br">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Excluir foto - Barbearia</title>
-    {% bootstrap_css %}
-</head>
-<body>
-    <main class="container mt-5" style="max-width: 600px;">
-        <h1 class="h3 mb-4">Excluir foto</h1>
+{% extends 'base.html' %}
 
-        <div class="alert alert-warning">
-            Tem certeza? A foto será removida da galeria e não poderá ser recuperada.
-        </div>
-        <div class="card mb-4">
-            <img src="{{ foto.foto.thumb.url }}" class="card-img-top" alt="{{ foto.descricao }}" style="height: 250px; object-fit: cover;">
-            <div class="card-body">
-                <p class="card-text mb-1">{{ foto.descricao }}</p>
-                <small class="text-muted">Publicada em {{ foto.data|date:"d/m/Y" }}</small>
-            </div>
-        </div>
+{% block titulo %}Excluir foto{% endblock %}
+{% block largura %}estreito{% endblock %}
 
-        <form method="post">
-            {% csrf_token %}
-            <button type="submit" class="btn btn-danger">Sim, excluir</button>
-            <a href="{% url 'minhas_fotos' %}" class="btn btn-link">Voltar</a>
-        </form>
-    </main>
-    {% bootstrap_javascript %}
-</body>
-</html>
+{% block conteudo %}
+    <p class="destaque">CONFIRMAÇÃO</p>
+    <h1 class="titulo-pagina">Excluir foto</h1>
+
+    <div class="alert alert-warning">
+        Tem certeza? A foto será removida da galeria e não poderá ser recuperada.
+    </div>
+    <div class="card mb-4">
+        <img src="{{ foto.foto.thumb.url }}" class="card-img-top" alt="{{ foto.descricao }}" style="height: 250px; object-fit: cover;">
+        <div class="card-body">
+            <p class="card-text mb-1">{{ foto.descricao }}</p>
+            <small class="text-body-secondary">Publicada em {{ foto.data|date:"d/m/Y" }}</small>
+        </div>
+    </div>
+
+    <form method="post">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger">Sim, excluir</button>
+        <a href="{% url 'minhas_fotos' %}" class="btn btn-link">Voltar</a>
+    </form>
+{% endblock %}

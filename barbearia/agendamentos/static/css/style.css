@@ -46,18 +46,22 @@ a {
 }
 
 .logo h1 {
+    margin: 0;
+    font-weight: bold;
     font-size: 24px;
     text-transform: uppercase;
     letter-spacing: 2px;
 }
 
 .logo p {
+    margin: 0;
     font-size: 12px;
     color: #b89450;
 }
 
 .menu {
     display: flex;
+    align-items: center;
     gap: 30px;
 }
 
@@ -107,6 +111,7 @@ a {
 }
 
 .hero h2 {
+    font-weight: bold;
     font-size: 64px;
     line-height: 1.1;
     margin-bottom: 25px;
@@ -189,6 +194,7 @@ a {
 }
 
 .titulo-secao h2 {
+    font-weight: bold;
     font-size: 40px;
     margin-top: 8px;
 }
@@ -199,7 +205,7 @@ a {
     justify-content: center;
 }
 
-.card {
+.servicos .card {
     width: 33.33%;
     padding: 35px;
 
@@ -212,7 +218,7 @@ a {
     transition: 0.3s;
 }
 
-.card:hover {
+.servicos .card:hover {
     transform: translateY(-8px);
     border-color: #c59b5a;
 }
@@ -222,17 +228,18 @@ a {
     margin-bottom: 20px;
 }
 
-.card h3 {
+.servicos .card h3 {
+    font-weight: bold;
     font-size: 23px;
     margin-bottom: 15px;
 }
 
-.card p {
+.servicos .card p {
     color: #bbbbbb;
     margin-bottom: 20px;
 }
 
-.card a {
+.servicos .card a {
     color: #c59b5a;
     font-weight: bold;
 }
@@ -253,6 +260,7 @@ a {
 }
 
 .sobre h2 {
+    font-weight: bold;
     font-size: 42px;
     margin-bottom: 25px;
 }
@@ -282,14 +290,253 @@ a {
 }
 
 .rodape h2 {
+    font-size: 24px;
+    font-weight: bold;
     color: #ffffff;
     margin-bottom: 8px;
 }
 
 .rodape p {
+    margin: 0;
     font-size: 14px;
 }
 
+
+/* =========================
+   MENU - BOTÃO SAIR (logout é POST)
+========================= */
+
+.menu-sair {
+    margin: 0;
+}
+
+.menu-sair button {
+    padding: 0;
+    border: none;
+    background: none;
+    color: #ffffff;
+    font-size: 15px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.menu-sair button:hover {
+    color: #c59b5a;
+}
+
+
+/* =========================
+   PÁGINAS INTERNAS
+   (mesmo visual da página inicial aplicado ao Bootstrap)
+========================= */
+
+[data-bs-theme="dark"] {
+    --bs-body-bg: #111111;
+    --bs-body-bg-rgb: 17, 17, 17;
+    --bs-body-color: #f5f5f5;
+    --bs-body-font-family: Arial, Helvetica, sans-serif;
+    --bs-secondary-color: #aaaaaa;
+    --bs-secondary-bg: #202020;
+    --bs-tertiary-bg: #1a1a1a;
+    --bs-border-color: #333333;
+    --bs-primary: #c59b5a;
+    --bs-primary-rgb: 197, 155, 90;
+    --bs-link-color: #c59b5a;
+    --bs-link-color-rgb: 197, 155, 90;
+    --bs-link-hover-color: #e0b970;
+    --bs-link-hover-color-rgb: 224, 185, 112;
+    --bs-emphasis-color: #ffffff;
+}
+
+.pagina {
+    min-height: 65vh;
+    padding: 60px 8% 80px;
+    background-color: #111111;
+}
+
+.pagina-conteudo {
+    margin: 0 auto;
+}
+
+.pagina-conteudo.estreito {
+    max-width: 600px;
+}
+
+.pagina-conteudo.medio {
+    max-width: 900px;
+}
+
+.pagina-conteudo.largo {
+    max-width: 1200px;
+}
+
+.titulo-pagina {
+    font-size: 40px;
+    font-weight: bold;
+    margin-bottom: 30px;
+}
+
+.pagina h2 {
+    font-weight: bold;
+}
+
+.pagina-conteudo a:not(.btn):not(.atalho):not(.list-group-item) {
+    color: #c59b5a;
+}
+
+.pagina-conteudo a:not(.btn):not(.atalho):not(.list-group-item):hover {
+    color: #e0b970;
+}
+
+/* Caixa dos formulários */
+.painel-caixa {
+    padding: 35px;
+    background-color: #1a1a1a;
+    border: 1px solid #333333;
+    border-radius: 5px;
+}
+
+/* Campos */
+.form-control,
+.form-select {
+    background-color: #111111;
+    border-color: #333333;
+    color: #f5f5f5;
+}
+
+.form-control:focus,
+.form-select:focus {
+    background-color: #111111;
+    border-color: #c59b5a;
+    color: #f5f5f5;
+    box-shadow: 0 0 0 0.2rem rgba(197, 155, 90, 0.25);
+}
+
+.form-label {
+    color: #cccccc;
+}
+
+/* Botões do Bootstrap com as cores da casa */
+.btn {
+    font-weight: bold;
+    border-radius: 4px;
+}
+
+.btn-primary {
+    --bs-btn-color: #111111;
+    --bs-btn-bg: #c59b5a;
+    --bs-btn-border-color: #c59b5a;
+    --bs-btn-hover-color: #111111;
+    --bs-btn-hover-bg: #e0b970;
+    --bs-btn-hover-border-color: #e0b970;
+    --bs-btn-active-color: #111111;
+    --bs-btn-active-bg: #b88a48;
+    --bs-btn-active-border-color: #b88a48;
+    --bs-btn-disabled-color: #111111;
+    --bs-btn-disabled-bg: #c59b5a;
+    --bs-btn-disabled-border-color: #c59b5a;
+    --bs-btn-focus-shadow-rgb: 197, 155, 90;
+}
+
+.btn-outline-primary {
+    --bs-btn-color: #c59b5a;
+    --bs-btn-border-color: #c59b5a;
+    --bs-btn-hover-color: #111111;
+    --bs-btn-hover-bg: #c59b5a;
+    --bs-btn-hover-border-color: #c59b5a;
+    --bs-btn-active-color: #111111;
+    --bs-btn-active-bg: #c59b5a;
+    --bs-btn-active-border-color: #c59b5a;
+    --bs-btn-focus-shadow-rgb: 197, 155, 90;
+}
+
+.btn-link {
+    --bs-btn-color: #c59b5a;
+    --bs-btn-hover-color: #e0b970;
+    --bs-btn-active-color: #e0b970;
+    text-decoration: none;
+}
+
+/* Tabelas */
+.table {
+    --bs-table-bg: #1a1a1a;
+    --bs-table-striped-bg: #202020;
+    --bs-table-hover-bg: #262626;
+    --bs-table-border-color: #333333;
+    border: 1px solid #333333;
+}
+
+.table thead th {
+    color: #c59b5a;
+    font-size: 13px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+/* Listas e cards do Bootstrap */
+.list-group {
+    --bs-list-group-bg: #1a1a1a;
+    --bs-list-group-border-color: #333333;
+}
+
+.pagina .card {
+    --bs-card-bg: #202020;
+    --bs-card-border-color: #333333;
+    transition: 0.3s;
+}
+
+.pagina .card:hover {
+    border-color: #c59b5a;
+}
+
+.modal {
+    --bs-modal-bg: #1a1a1a;
+    --bs-modal-border-color: #333333;
+}
+
+/* Miniaturas da galeria */
+.miniatura {
+    width: 100%;
+    height: 220px;
+    object-fit: cover;
+    cursor: pointer;
+}
+
+.miniatura-pequena {
+    width: 80px;
+    height: 80px;
+    object-fit: cover;
+}
+
+/* Atalhos do painel, no estilo dos cards da página inicial */
+.atalhos {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 20px;
+}
+
+.atalho {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 28px;
+    background-color: #202020;
+    border: 1px solid #333333;
+    border-radius: 5px;
+    color: #ffffff;
+    font-weight: bold;
+    transition: 0.3s;
+}
+
+.atalho span {
+    font-size: 32px;
+}
+
+.atalho:hover {
+    transform: translateY(-6px);
+    border-color: #c59b5a;
+    color: #c59b5a;
+}
 
 /* =========================
    RESPONSIVIDADE
@@ -325,7 +572,7 @@ a {
         flex-direction: column;
     }
 
-    .card {
+    .servicos .card {
         width: 100%;
     }
 
@@ -335,6 +582,14 @@ a {
 
     .sobre h2 {
         font-size: 34px;
+    }
+
+    .pagina {
+        padding: 40px 6% 60px;
+    }
+
+    .titulo-pagina {
+        font-size: 30px;
     }
 
     .rodape {
