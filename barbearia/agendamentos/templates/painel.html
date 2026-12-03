@@ -1,0 +1,59 @@
+{% load django_bootstrap5 %}
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minha área - Barbearia</title>
+    {% bootstrap_css %}
+</head>
+<body>
+    <main class="container mt-5" style="max-width: 700px;">
+        <h1 class="h3">Olá, {{ user.get_username }}!</h1>
+        <p class="text-muted">Perfil: {{ user.get_tipo_usuario_display|default:"Administrador" }}</p>
+
+        {% bootstrap_messages %}
+
+        {% if user.tipo_usuario == 'CLIENTE' %}
+            {% if not perfil %}
+                <div class="alert alert-warning">
+                    Seu cadastro de cliente ainda não foi concluído.
+                    <a href="{% url 'perfil_cliente' %}" class="alert-link">Completar agora</a>
+                </div>
+            {% endif %}
+            <div class="list-group mb-4">
+                <a class="list-group-item list-group-item-action" href="{% url 'perfil_cliente' %}">Meu cadastro</a>
+                <a class="list-group-item list-group-item-action" href="{% url 'CadastraAgendamento' %}">Agendar horário</a>
+                <a class="list-group-item list-group-item-action" href="{% url 'servicos' %}">Serviços</a>
+                <a class="list-group-item list-group-item-action" href="{% url 'ListaGaleria' %}">Galeria</a>
+            </div>
+        {% elif user.tipo_usuario == 'BARBEIRO' %}
+            {% if not perfil %}
+                <div class="alert alert-warning">
+                    Seu cadastro de barbeiro ainda não foi concluído.
+                    <a href="{% url 'perfil_barbeiro' %}" class="alert-link">Completar agora</a>
+                </div>
+            {% endif %}
+            <div class="list-group mb-4">
+                <a class="list-group-item list-group-item-action" href="{% url 'perfil_barbeiro' %}">Meu cadastro</a>
+                <a class="list-group-item list-group-item-action" href="{% url 'CadastraServico' %}">Cadastrar serviço</a>
+                <a class="list-group-item list-group-item-action" href="{% url 'CadastraGaleria' %}">Cadastrar foto na galeria</a>
+                <a class="list-group-item list-group-item-action" href="{% url 'ConsultaAgendamentos' %}">Agendamentos</a>
+                <a class="list-group-item list-group-item-action" href="{% url 'ConsultaClientes' %}">Clientes</a>
+                <a class="list-group-item list-group-item-action" href="{% url 'ListaGaleria' %}">Galeria</a>
+            </div>
+        {% else %}
+            <div class="list-group mb-4">
+                <a class="list-group-item list-group-item-action" href="/admin/">Administração do Django</a>
+            </div>
+        {% endif %}
+
+        <a href="{% url 'index' %}" class="btn btn-outline-secondary">Página inicial</a>
+        <form method="post" action="{% url 'logout' %}" class="d-inline">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger">Sair</button>
+        </form>
+    </main>
+    {% bootstrap_javascript %}
+</body>
+</html>

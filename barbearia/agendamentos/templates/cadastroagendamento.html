@@ -4,7 +4,7 @@
           <meta charset="UTF-8">
           <meta name="viewport" content="width=device-width, initial-scale=1.0">
           <title>Cadastro de Agendamento</title>
-          {% load bootstrap5 %}
+          {% load django_bootstrap5 %}
           {% bootstrap_css %}
           {% bootstrap_javascript %}
 
@@ -17,9 +17,7 @@
                     <form action="{%url 'CadastraAgendamento'%}"  method='POST'  class='form' enctype='multipart/form-data'>
                               {% csrf_token %}
                               {% bootstrap_form form %}
-                              {% buttons %}
                                         <button type="submit" class="btn btn-primary">Cadastrar</button>
-                              {%endbuttons%}
                     </form>
 
           </main>

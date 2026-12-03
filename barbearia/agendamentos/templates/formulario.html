@@ -1,0 +1,29 @@
+{% load django_bootstrap5 %}
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ titulo }} - Barbearia</title>
+    {% bootstrap_css %}
+</head>
+<body>
+    <main class="container mt-5" style="max-width: 600px;">
+        <h1 class="h3 mb-4">{{ titulo }}</h1>
+
+        {% bootstrap_messages %}
+
+        <form method="post">
+            {% csrf_token %}
+            {% bootstrap_form form %}
+            <button type="submit" class="btn btn-primary">{{ botao|default:"Salvar" }}</button>
+            {% if user.is_authenticated %}
+                <a href="{% url 'painel' %}" class="btn btn-link">Voltar</a>
+            {% else %}
+                <a href="{% url 'index' %}" class="btn btn-link">Voltar</a>
+            {% endif %}
+        </form>
+    </main>
+    {% bootstrap_javascript %}
+</body>
+</html>

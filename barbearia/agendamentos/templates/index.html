@@ -24,6 +24,12 @@
             <a href="servicos">Serviços</a>
             <a href="sobre.html">Sobre</a>
             <a href="contato.html">Contato</a>
+            {% if user.is_authenticated %}
+            <a href="{% url 'painel' %}">Minha área</a>
+            {% else %}
+            <a href="{% url 'login' %}">Entrar</a>
+            <a href="{% url 'cadastro' %}">Criar conta</a>
+            {% endif %}
         </nav>
 
     </header>
