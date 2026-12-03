@@ -23,3 +23,10 @@ class ServicoAdmin(admin.ModelAdmin):
 @admin.register(Galeria)
 class GaleriaAdmin(admin.ModelAdmin):
           list_display = ('barbeiro', 'foto', 'data', 'descricao')
+
+
+@admin.register(Agendamento)
+class AgendamentoAdmin(admin.ModelAdmin):
+          list_display = ('idagendamento', 'cliente', 'barbeiro', 'servico', 'data_agendamento', 'horario', 'valor_total', 'status')
+          list_filter = ('status', 'barbeiro', 'data_agendamento')
+          readonly_fields = ('valor_total',)  # calculado pelo preço do serviço

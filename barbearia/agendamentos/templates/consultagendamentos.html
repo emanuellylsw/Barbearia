@@ -1,45 +1,61 @@
+{% load django_bootstrap5 %}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt-br">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Lista de Agendamentos</title>
-    {% load django_bootstrap5 %}
+    <title>Minha agenda - Barbearia</title>
     {% bootstrap_css %}
-    {% bootstrap_javascript %}
 </head>
 <body>
-    <main>
-        <h1>Lista de Agendamentos</h1>
+    <main class="container mt-5">
+        <h1 class="h3 mb-4">Minha agenda</h1>
 
-        <table class="table table-dark">
+        {% bootstrap_messages %}
+
+        <table class="table table-striped align-middle">
             <thead>
                 <tr>
-                    <th scope="col">Cliente</th>
-                    <th scope="col">Barbeiro</th>
-                    <th scope="col">Serviço</th>
-                    <th scope="col">Data Agendamento</th>
-                    <th scope="col">Horário</th>
-                    <th scope="col">Observação</th>
-                    <th scope="col">Valor Total</th>
+                    <th>Data</th>
+                    <th>Horário</th>
+                    <th>Cliente</th>
+                    <th>Serviço</th>
+                    <th>Observação</th>
+                    <th>Valor</th>
+                    <th>Situação</th>
+                    <th>Ações</th>
                 </tr>
             </thead>
             <tbody>
-                {% for i in agendamentos  %}
+                {% for a in agendamentos %}
                     <tr>
-                        <td scope="row">{{i.cliente}}</td>
-                        <td scope="row">{{i.barbeiro}}</td>
-                        <td scope="row">{{ i.servico }}</td>
-                        <td scope="row">{{ i.data_agendamento}}</td>
-                        <td scope="row">{{i.horario}}</td>
-                        <td scope="row">{{i.observacao}}</td>
-                        <td scope="row">{{i.valor_total}}</td>
+                        <td>{{ a.data_agendamento|date:"d/m/Y" }}</td>
+                        <td>{{ a.horario|time:"H:i" }}</td>
+                        <td>{{ a.cliente.nome }}</td>
+                        <td>{{ a.servico.get_tipo_display }}</td>
+                        <td>{{ a.observacao }}</td>
+                        <td>R$ {{ a.valor_total }}</td>
+                        <td>{{ a.get_status_display }}</td>
+                        <td>
+                            {% if a.pode_cancelar %}
+                                <a href="{% url 'cancelar_agendamento' a.pk %}" class="btn btn-sm btn-outline-danger">Cancelar</a>
+                            {% endif %}
+                            {% if a.pode_concluir %}
+                                <a href="{% url 'concluir_agendamento' a.pk %}" class="btn btn-sm btn-outline-success">Concluir</a>
+                            {% endif %}
+                            {% if a.status == 'CANCELADO' %}
+                                <a href="{% url 'excluir_agendamento' a.pk %}" class="btn btn-sm btn-outline-secondary">Excluir</a>
+                            {% endif %}
+                        </td>
                     </tr>
+                {% empty %}
+                    <tr><td colspan="8">Nenhum agendamento vinculado a você.</td></tr>
                 {% endfor %}
             </tbody>
         </table>
-        
+
+        <a href="{% url 'painel' %}" class="btn btn-link">Voltar</a>
     </main>
-    
+    {% bootstrap_javascript %}
 </body>
 </html>

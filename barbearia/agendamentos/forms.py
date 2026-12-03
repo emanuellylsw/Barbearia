@@ -61,10 +61,26 @@ class ServicoForms (forms.ModelForm):
                     model = Servico
                     fields = ['tipo', 'duracao', 'preco', 'ativo']
 
+class ServicoAtivoChoiceField(forms.ModelChoiceField):
+          def label_from_instance(self, servico):
+                    return f'{servico.get_tipo_display()} - {servico.duracao} min - R$ {servico.preco}'
+
+
 class AgendamentoForms (forms.ModelForm):
+          # Cliente e valor total não aparecem: a view e o model preenchem automaticamente.
+          servico = ServicoAtivoChoiceField(
+                    label='Serviço',
+                    queryset=Servico.objects.filter(ativo=True),  # serviço inativo nem aparece na lista
+                    error_messages={'invalid_choice': 'Serviço indisponível para agendamento.'},
+          )
+
           class Meta:
                     model = Agendamento
-                    fields = ['cliente', 'barbeiro', 'servico', 'idagendamento', 'data_agendamento', 'horario', 'observacao', 'valor_total']
+                    fields = ['barbeiro', 'servico', 'data_agendamento', 'horario', 'observacao']
+                    widgets = {
+                              'data_agendamento': forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d'),
+                              'horario': forms.TimeInput(attrs={'type': 'time'}, format='%H:%M'),
+                    }
 
 
 class GaleriaForms (forms.ModelForm):

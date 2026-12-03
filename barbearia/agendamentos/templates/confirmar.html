@@ -1,0 +1,32 @@
+{% load django_bootstrap5 %}
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ titulo }} - Barbearia</title>
+    {% bootstrap_css %}
+</head>
+<body>
+    <main class="container mt-5" style="max-width: 600px;">
+        <h1 class="h3 mb-4">{{ titulo }}</h1>
+
+        <div class="alert alert-warning">
+            Tem certeza? Confira os dados do agendamento:
+        </div>
+        <ul class="list-group mb-4">
+            <li class="list-group-item">Data: {{ agendamento.data_agendamento|date:"d/m/Y" }} às {{ agendamento.horario|time:"H:i" }}</li>
+            <li class="list-group-item">Cliente: {{ agendamento.cliente.nome }}</li>
+            <li class="list-group-item">Barbeiro: {{ agendamento.barbeiro.nome }}</li>
+            <li class="list-group-item">Serviço: {{ agendamento.servico.get_tipo_display }} (R$ {{ agendamento.valor_total }})</li>
+        </ul>
+
+        <form method="post">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger">{{ botao }}</button>
+            <a href="{% url voltar %}" class="btn btn-link">Voltar</a>
+        </form>
+    </main>
+    {% bootstrap_javascript %}
+</body>
+</html>

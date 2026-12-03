@@ -24,6 +24,7 @@
             <div class="list-group mb-4">
                 <a class="list-group-item list-group-item-action" href="{% url 'perfil_cliente' %}">Meu cadastro</a>
                 <a class="list-group-item list-group-item-action" href="{% url 'CadastraAgendamento' %}">Agendar horário</a>
+                <a class="list-group-item list-group-item-action" href="{% url 'meus_agendamentos' %}">Meus agendamentos</a>
                 <a class="list-group-item list-group-item-action" href="{% url 'servicos' %}">Serviços</a>
                 <a class="list-group-item list-group-item-action" href="{% url 'ListaGaleria' %}">Galeria</a>
             </div>
@@ -36,9 +37,9 @@
             {% endif %}
             <div class="list-group mb-4">
                 <a class="list-group-item list-group-item-action" href="{% url 'perfil_barbeiro' %}">Meu cadastro</a>
-                <a class="list-group-item list-group-item-action" href="{% url 'CadastraServico' %}">Cadastrar serviço</a>
+                <a class="list-group-item list-group-item-action" href="{% url 'gerenciar_servicos' %}">Gerenciar serviços</a>
                 <a class="list-group-item list-group-item-action" href="{% url 'CadastraGaleria' %}">Cadastrar foto na galeria</a>
-                <a class="list-group-item list-group-item-action" href="{% url 'ConsultaAgendamentos' %}">Agendamentos</a>
+                <a class="list-group-item list-group-item-action" href="{% url 'ConsultaAgendamentos' %}">Minha agenda</a>
                 <a class="list-group-item list-group-item-action" href="{% url 'ConsultaClientes' %}">Clientes</a>
                 <a class="list-group-item list-group-item-action" href="{% url 'ListaGaleria' %}">Galeria</a>
             </div>

@@ -2,11 +2,13 @@ from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.db.models import Q
-from django.shortcuts import render, redirect
+from django.shortcuts import get_object_or_404, render, redirect
+from django.utils import timezone
+from django.views.decorators.http import require_POST
 
 from .decorators import perfil_requerido
 from .forms import ClienteForms, BarbeiroForms, ServicoForms, AgendamentoForms, CadastroUsuarioForm, GaleriaForms
-from .models import Cliente, Barbeiro, Agendamento, Galeria
+from .models import Cliente, Barbeiro, Servico, Agendamento, Galeria
 
 
 
@@ -104,18 +106,58 @@ def CadastraServico(request):
 
 @perfil_requerido('CLIENTE')
 def CadastraAgendamento(request):
+        # Regra 2: o cliente vem do usuário logado, nunca do formulário.
+        cliente = Cliente.objects.filter(usuario=request.user).first()
+        if cliente is None:
+                messages.warning(request, 'Complete o seu cadastro de cliente antes de agendar.')
+                return redirect('perfil_cliente')
+
+        agendamento = Agendamento(cliente=cliente)
         if request.method == 'POST':
-                  form = AgendamentoForms(request.POST, request.FILES)
-                  if form.is_valid():
-                           form.save()
-                           messages.success(request, 'Agendamento Cadastrado com sucesso' )
-                           form = AgendamentoForms()
-                  else:
-                            messages.error(request, 'Erro ao salvar os dados') 
+                form = AgendamentoForms(request.POST, instance=agendamento)
+                if form.is_valid():  # aqui o model.clean() aplica as regras de conflito e data
+                        form.save()
+                        messages.success(request, 'Agendamento realizado com sucesso')
+                        return redirect('painel')
+                messages.error(request, 'Não foi possível realizar o agendamento. Veja o motivo abaixo.')
         else:
-                  form = AgendamentoForms()
-        context = {'form':form}
-        return render (request, 'cadastroagendamento.html', context )
+                form = AgendamentoForms(instance=agendamento)
+        context = {'form': form}
+        return render(request, 'cadastroagendamento.html', context)
+
+
+"""     Gerenciamento de serviços (somente barbeiro)   """
+@perfil_requerido('BARBEIRO')
+def gerenciar_servicos(request):
+        context = {'servicos': Servico.objects.order_by('-ativo', 'tipo')}
+        return render(request, 'gerenciar_servicos.html', context)
+
+
+@perfil_requerido('BARBEIRO')
+def editar_servico(request, pk):
+        servico = get_object_or_404(Servico, pk=pk)
+        if request.method == 'POST':
+                form = ServicoForms(request.POST, instance=servico)
+                if form.is_valid():
+                        form.save()
+                        messages.success(request, 'Serviço alterado com sucesso')
+                        return redirect('gerenciar_servicos')
+                messages.error(request, 'Erro ao salvar os dados')
+        else:
+                form = ServicoForms(instance=servico)
+        context = {'form': form, 'titulo': 'Editar serviço', 'botao': 'Salvar'}
+        return render(request, 'formulario.html', context)
+
+
+@perfil_requerido('BARBEIRO')
+@require_POST  # altera dados, então só aceita POST (com CSRF)
+def alternar_servico(request, pk):
+        servico = get_object_or_404(Servico, pk=pk)
+        servico.ativo = not servico.ativo
+        servico.save(update_fields=['ativo'])
+        situacao = 'ativado' if servico.ativo else 'desativado'
+        messages.success(request, f'Serviço {servico.get_tipo_display()} {situacao}.')
+        return redirect('gerenciar_servicos')
 
 
 @perfil_requerido('BARBEIRO')
@@ -148,10 +190,33 @@ def ConsultaAgendamentos (request):
         }
         return render (request, 'consultagendamentos.html', context)"""
 
+def _futuros():
+        """Filtro do ORM para agendamentos de agora em diante (data maior que hoje, ou hoje a partir da hora atual)."""
+        agora = timezone.localtime()
+        return Q(data_agendamento__gt=agora.date()) | Q(data_agendamento=agora.date(), horario__gte=agora.time())
+
+
+@perfil_requerido('CLIENTE')
+def meus_agendamentos(request):
+        # Regra 1: o cliente só vê os próprios agendamentos.
+        agendamentos = (Agendamento.objects
+                        .filter(cliente__usuario=request.user)
+                        .select_related('barbeiro', 'servico'))
+        context = {
+                'futuros': agendamentos.filter(_futuros()).order_by('data_agendamento', 'horario'),
+                'anteriores': agendamentos.exclude(_futuros()).order_by('-data_agendamento', '-horario'),
+        }
+        return render(request, 'meus_agendamentos.html', context)
+
+
 @perfil_requerido('BARBEIRO')
 def ConsultaAgendamentos (request):
+        # Regra 2: o barbeiro só vê os agendamentos vinculados a ele, ordenados por data e horário.
         context = {
-                'agendamentos': Agendamento.objects.filter(valor_total__lte=25)
+                'agendamentos': (Agendamento.objects
+                                 .filter(barbeiro__usuario=request.user)
+                                 .select_related('cliente', 'servico')
+                                 .order_by('data_agendamento', 'horario'))
         }
         return render (request, 'consultagendamentos.html', context)
 
@@ -163,10 +228,82 @@ def ConsultaAgendamentos (request):
 
 @perfil_requerido('BARBEIRO')
 def ConsultaClientes (request):
+        # Só os clientes que têm agendamento com o barbeiro logado (nada de objects.all()).
         context = {
-                'clientes': Cliente.objects.values('nome', 'email')
+                'clientes': (Cliente.objects
+                             .filter(agendamentos__barbeiro__usuario=request.user)
+                             .distinct()
+                             .order_by('nome')
+                             .values('nome', 'email'))
         }
         return render (request, 'consultaclientes.html', context)
+
+
+"""     Cancelamento, conclusão e exclusão (RF07)   """
+def _agendamento_do_usuario(request, pk):
+        """Busca o agendamento só entre os do usuário logado: o de outra pessoa dá 404."""
+        agendamentos = Agendamento.objects.select_related('cliente', 'barbeiro', 'servico')
+        if request.user.tipo_usuario == 'CLIENTE':
+                agendamentos = agendamentos.filter(cliente__usuario=request.user)
+        else:
+                agendamentos = agendamentos.filter(barbeiro__usuario=request.user)
+        return get_object_or_404(agendamentos, pk=pk)
+
+
+def _lista_do_usuario(request):
+        return 'meus_agendamentos' if request.user.tipo_usuario == 'CLIENTE' else 'ConsultaAgendamentos'
+
+
+def _confirmar(request, agendamento, acao, botao):
+        """Página de confirmação (GET). A operação em si só acontece no POST, com CSRF."""
+        context = {
+                'titulo': f'{acao} agendamento',
+                'agendamento': agendamento,
+                'botao': botao,
+                'voltar': _lista_do_usuario(request),
+        }
+        return render(request, 'confirmar.html', context)
+
+
+@perfil_requerido('CLIENTE', 'BARBEIRO')
+def cancelar_agendamento(request, pk):
+        agendamento = _agendamento_do_usuario(request, pk)
+        if not agendamento.pode_cancelar():
+                messages.error(request, 'Este agendamento não pode ser cancelado: ele já foi realizado ou já não está ativo.')
+                return redirect(_lista_do_usuario(request))
+        if request.method == 'POST':
+                agendamento.status = 'CANCELADO'  # não apaga: preserva o histórico
+                agendamento.save(update_fields=['status'])
+                messages.success(request, 'Agendamento cancelado com sucesso.')
+                return redirect(_lista_do_usuario(request))
+        return _confirmar(request, agendamento, 'Cancelar', 'Sim, cancelar')
+
+
+@perfil_requerido('BARBEIRO')
+def concluir_agendamento(request, pk):
+        agendamento = _agendamento_do_usuario(request, pk)
+        if not agendamento.pode_concluir():
+                messages.error(request, 'Só é possível concluir um agendamento ativo cujo horário já chegou.')
+                return redirect('ConsultaAgendamentos')
+        if request.method == 'POST':
+                agendamento.status = 'CONCLUIDO'
+                agendamento.save(update_fields=['status'])
+                messages.success(request, 'Atendimento marcado como concluído.')
+                return redirect('ConsultaAgendamentos')
+        return _confirmar(request, agendamento, 'Concluir', 'Sim, concluir')
+
+
+@perfil_requerido('BARBEIRO')
+def excluir_agendamento(request, pk):
+        agendamento = _agendamento_do_usuario(request, pk)
+        if agendamento.status != 'CANCELADO':
+                messages.error(request, 'Só é possível excluir agendamentos cancelados. Cancele antes de excluir.')
+                return redirect('ConsultaAgendamentos')
+        if request.method == 'POST':
+                agendamento.delete()
+                messages.success(request, 'Agendamento excluído com sucesso.')
+                return redirect('ConsultaAgendamentos')
+        return _confirmar(request, agendamento, 'Excluir', 'Sim, excluir')
 
 def ListaGaleria (request):
         context = {
@@ -186,4 +323,6 @@ def index(request):
           return render (request, 'index.html')
 
 def servicos(request):
-          return render (request, 'servicos.html')
+          # Pública: mostra só os serviços ativos (RF04, regra 5).
+          context = {'servicos': Servico.objects.filter(ativo=True).order_by('tipo')}
+          return render (request, 'servicos.html', context)
