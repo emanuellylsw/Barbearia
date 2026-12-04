@@ -17,6 +17,27 @@ from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 
+def carregar_env(caminho):
+    """Lê as linhas CHAVE=valor do arquivo .env para as variáveis de ambiente.
+
+    O .env fica fora do Git (.gitignore). Variáveis já definidas no terminal
+    (ex.: $env:DB_PASSWORD no PowerShell) têm prioridade sobre o arquivo.
+    """
+    if not caminho.exists():
+        return
+    for linha in caminho.read_text(encoding='utf-8').splitlines():
+        linha = linha.strip()
+        if not linha or linha.startswith('#') or '=' not in linha:
+            continue
+        chave, valor = linha.split('=', 1)
+        valor = valor.strip().strip('"').strip("'")
+        if valor:  # em branco = usa o padrão do settings.py
+            os.environ.setdefault(chave.strip(), valor)
+
+
+carregar_env(BASE_DIR / '.env')
+
+
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
